@@ -1,9 +1,10 @@
 import { Download, ExternalLink, FileQuestion, Maximize2, ScanText } from 'lucide-react';
-import { lazy, Suspense, useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState, LoadingState } from '@/components/shared/states';
 import { Select } from '@/components/ui/select';
 import { cn } from '@/lib/cn';
+import { lazyWithReload } from '@/lib/lazy';
 import { formatSize } from '@/utils/format';
 import { useDownload, useViewLink } from '../hooks/useDocuments';
 import type { VersionDto } from '../types';
@@ -11,7 +12,7 @@ import { ImageViewer } from './viewer/ImageViewer';
 import { ToolButton, Toolbar } from './viewer/toolbar';
 
 // pdf.js (~1 Mo) n'est téléchargé qu'à l'ouverture d'un PDF
-const PdfViewer = lazy(() => import('./viewer/PdfViewer'));
+const PdfViewer = lazyWithReload(() => import('./viewer/PdfViewer'));
 
 interface DocumentViewerProps {
   documentId: string;

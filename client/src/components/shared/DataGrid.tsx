@@ -1,6 +1,7 @@
 import type { ColDef, GridApi } from 'ag-grid-community';
 import { Download, Search } from 'lucide-react';
-import { lazy, Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { lazyWithReload } from '@/lib/lazy';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { cn } from '@/lib/cn';
 import type { AgGridViewProps, GridSelection } from './AgGridView';
 
 // AG Grid est chargé à la demande : il forme son propre fichier, téléchargé au premier affichage d'une grille
-const AgGridView = lazy(() => import('./AgGridView')) as unknown as <T>(
+const AgGridView = lazyWithReload(() => import('./AgGridView')) as unknown as <T>(
   props: AgGridViewProps<T>,
 ) => ReactNode;
 

@@ -1,35 +1,36 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+import { lazyWithReload } from '@/lib/lazy';
 import { Navigate, type RouteObject } from 'react-router';
 import { AppShell } from '@/components/layout/AppShell';
 import { RequireAuth } from './RequireAuth';
 
 // Chaque écran est un fichier JS séparé, chargé à la première visite
-const LoginPage = lazy(() => import('@/features/auth/pages/LoginPage'));
-const DashboardPage = lazy(() => import('@/features/dashboard/pages/DashboardPage'));
-const ExplorerPage = lazy(() => import('@/features/classification/pages/ExplorerPage'));
-const DocumentPage = lazy(() => import('@/features/documents/pages/DocumentPage'));
-const InboxPage = lazy(() => import('@/features/inbox/pages/InboxPage'));
-const SearchPage = lazy(() => import('@/features/search/pages/SearchPage'));
-const AuditPage = lazy(() => import('@/features/audit/pages/AuditPage'));
-const SettingsLayout = lazy(() => import('@/features/settings/pages/SettingsLayout'));
-const SettingsIndex = lazy(() => import('@/features/settings/pages/SettingsIndex'));
-const PlanSettings = lazy(() => import('@/features/settings/pages/PlanSettings'));
-const TypesSettings = lazy(() => import('@/features/settings/pages/TypesSettings'));
-const RulesSettings = lazy(() => import('@/features/settings/pages/RulesSettings'));
-const TagsSettings = lazy(() => import('@/features/settings/pages/TagsSettings'));
-const UsersSettings = lazy(() => import('@/features/settings/pages/UsersSettings'));
-const StorageSettings = lazy(() => import('@/features/settings/pages/StorageSettings'));
-const OcrSettings = lazy(() => import('@/features/settings/pages/OcrSettings'));
-const PhysicalLayout = lazy(() => import('@/features/physical/pages/PhysicalLayout'));
-const LocationsPage = lazy(() => import('@/features/physical/pages/LocationsPage'));
-const LoansPage = lazy(() => import('@/features/physical/pages/LoansPage'));
-const LevelsPage = lazy(() => import('@/features/physical/pages/LevelsPage'));
-const LifecycleLayout = lazy(() => import('@/features/lifecycle/pages/LifecycleLayout'));
-const DuePage = lazy(() => import('@/features/lifecycle/pages/DuePage'));
-const ListsPage = lazy(() => import('@/features/lifecycle/pages/ListsPage'));
-const ListDetailPage = lazy(() => import('@/features/lifecycle/pages/ListDetailPage'));
-const HoldsPage = lazy(() => import('@/features/lifecycle/pages/HoldsPage'));
-const NotFoundPage = lazy(() => import('@/components/shared/NotFoundPage'));
+const LoginPage = lazyWithReload(() => import('@/features/auth/pages/LoginPage'));
+const DashboardPage = lazyWithReload(() => import('@/features/dashboard/pages/DashboardPage'));
+const ExplorerPage = lazyWithReload(() => import('@/features/classification/pages/ExplorerPage'));
+const DocumentPage = lazyWithReload(() => import('@/features/documents/pages/DocumentPage'));
+const InboxPage = lazyWithReload(() => import('@/features/inbox/pages/InboxPage'));
+const SearchPage = lazyWithReload(() => import('@/features/search/pages/SearchPage'));
+const AuditPage = lazyWithReload(() => import('@/features/audit/pages/AuditPage'));
+const SettingsLayout = lazyWithReload(() => import('@/features/settings/pages/SettingsLayout'));
+const SettingsIndex = lazyWithReload(() => import('@/features/settings/pages/SettingsIndex'));
+const PlanSettings = lazyWithReload(() => import('@/features/settings/pages/PlanSettings'));
+const TypesSettings = lazyWithReload(() => import('@/features/settings/pages/TypesSettings'));
+const RulesSettings = lazyWithReload(() => import('@/features/settings/pages/RulesSettings'));
+const TagsSettings = lazyWithReload(() => import('@/features/settings/pages/TagsSettings'));
+const UsersSettings = lazyWithReload(() => import('@/features/settings/pages/UsersSettings'));
+const StorageSettings = lazyWithReload(() => import('@/features/settings/pages/StorageSettings'));
+const OcrSettings = lazyWithReload(() => import('@/features/settings/pages/OcrSettings'));
+const PhysicalLayout = lazyWithReload(() => import('@/features/physical/pages/PhysicalLayout'));
+const LocationsPage = lazyWithReload(() => import('@/features/physical/pages/LocationsPage'));
+const LoansPage = lazyWithReload(() => import('@/features/physical/pages/LoansPage'));
+const LevelsPage = lazyWithReload(() => import('@/features/physical/pages/LevelsPage'));
+const LifecycleLayout = lazyWithReload(() => import('@/features/lifecycle/pages/LifecycleLayout'));
+const DuePage = lazyWithReload(() => import('@/features/lifecycle/pages/DuePage'));
+const ListsPage = lazyWithReload(() => import('@/features/lifecycle/pages/ListsPage'));
+const ListDetailPage = lazyWithReload(() => import('@/features/lifecycle/pages/ListDetailPage'));
+const HoldsPage = lazyWithReload(() => import('@/features/lifecycle/pages/HoldsPage'));
+const NotFoundPage = lazyWithReload(() => import('@/components/shared/NotFoundPage'));
 
 export const routes: RouteObject[] = [
   {

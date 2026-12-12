@@ -32,6 +32,8 @@ Au premier démarrage, avec `DEMO_DATA=true`, une société de démonstration es
 
 Mot de passe de tous les comptes : `demo1234`. **En production : `DEMO_DATA=false`.**
 
+Après une mise à jour de l'application, un onglet resté ouvert se recharge tout seul la première fois qu'il demande un écran.
+
 ### Architecture des conteneurs
 
 ```
@@ -88,6 +90,36 @@ docker compose down                  # arrêt (les données restent dans les vol
 docker compose down -v               # arrêt ET suppression des données
 ```
 
+## Utilisation
+
+### Le menu
+
+| Menu | À quoi il sert |
+|---|---|
+| **Tableau de bord** | Nombre de documents archivés et à classer, derniers documents archivés |
+| **Parcourir les archives** | Le plan de classement (Fonds › Série › Sous-série › Dossier) et les documents de chaque dossier |
+| **Documents à classer** | Fichiers déposés qui attendent leur classement (visibles par leur déposant et les archivistes) |
+| **Rechercher** | Recherche par titre, cote, métadonnées ou contenu des fichiers |
+| **Archives papier** | Emplacements des originaux (bâtiment, salle, armoire, boîte…), prêts et consultations |
+| **Conservation & élimination** | Échéancier, bordereaux d'élimination et de versement, gels juridiques |
+| **Historique des actions** | Journal d'audit : qui a fait quoi, quand |
+| **Paramètres** | Plan de classement, types de document, règles de conservation, tags, utilisateurs, stockage, reconnaissance de texte |
+
+### Du dépôt au classement
+
+1. **Déposer** : bouton « Déposer des documents » ou glisser-déposer dans **Documents à classer**. Un fichier identique à un document déjà archivé est signalé.
+2. **Classer** : choisir le document dans la liste. L'écran montre la liste, l'aperçu et, à droite, le formulaire : type de document (ses champs propres apparaissent), **dossier de destination**, titre, date, tags. Le bouton « Classer » reste visible pendant la lecture.
+3. **Résultat** : le document reçoit une **cote** tirée de son dossier (ex. `FIN/CPT/FF-2025-0004`) et sa durée de conservation. Un message donne la cote et le dossier, avec « Voir le document » ; le document suivant de la liste s'ouvre.
+
+**On ne classe un document que dans un dossier**, jamais directement dans un fonds, une série ou une sous-série : ceux-ci servent à ranger les dossiers. Dans les listes de choix, ils apparaissent grisés ; le serveur refuse aussi ce classement. Une série a donc besoin d'au moins un dossier (à créer dans Paramètres › Plan de classement) avant de recevoir des documents.
+
+### Retrouver un document
+
+- **Parcourir les archives** : choisir un dossier affiche ses documents **et ceux de ses sous-dossiers** ; le nombre affiché à côté de chaque nœud de l'arbre compte de la même façon.
+- **Fiche document** : aperçu à gauche, fiche à droite (métadonnées, texte du fichier, cycle de vie, original papier, conservation, versions). Le chemin du dossier, en haut de la fiche et dans le fil d'Ariane, ramène au dossier.
+- **Aperçu** : PDF (vignettes, zoom, rotation, recherche surlignée avec Ctrl+F, plein écran) et images (zoom, rotation). Un scan dont le texte a été reconnu s'affiche par sa copie avec texte (voir [OCR](#recherche-dans-le-contenu-ocr)) ; les autres formats se téléchargent.
+- **Reclasser** déplace un document dans un autre dossier : nouvelle cote, l'ancienne reste trouvable par la recherche.
+
 ## Conservation et élimination
 
 Menu **Conservation & élimination** (rôles `lifecycle.manage` et `lifecycle.approve`) :
@@ -102,7 +134,7 @@ Menu **Conservation & élimination** (rôles `lifecycle.manage` et `lifecycle.ap
   - L'exécution est refusée si un document a été gelé entre-temps ou si son original papier est prêté.
 - **Gels juridiques** : suspendent tout sort final, toute modification et tout reclassement des documents concernés, jusqu'à la levée motivée.
 
-Données de démonstration : contrats et dossiers du personnel échus, un gel « Litige fournisseur d'énergie », et un bordereau d'élimination préparé par l'archiviste, en attente du visa de l'administrateur ou de la juriste.
+Données de démonstration : contrats (dossier « Contrats de prestations ») et dossiers du personnel (dossier « Agents partis ») échus, un gel « Litige fournisseur d'énergie », et un bordereau d'élimination préparé par l'archiviste, en attente du visa de l'administrateur ou de la juriste.
 
 ## Recherche dans le contenu (OCR)
 
@@ -147,5 +179,6 @@ Les tests du serveur lancent un vrai PostgreSQL et un vrai MinIO avec Testcontai
 - Jeton d'accès JWT de 15 minutes, gardé **en mémoire** dans le navigateur. Jeton de rafraîchissement dans un cookie `HttpOnly`, `SameSite=Strict`, limité à `/api/auth` et changé à chaque usage. Un jeton rejoué ferme toutes les sessions de l'utilisateur.
 - Mots de passe hachés avec bcrypt. Même réponse et même temps de réponse quand l'e-mail n'existe pas.
 - Journal d'audit et historique des documents **en ajout seul** (un trigger PostgreSQL interdit toute modification) et chaînés par empreintes SHA-256 ; `GET /api/audit/verify` recalcule la chaîne.
-- Fichiers stockés sous un nom aléatoire, protégés contre les chemins `../`, avec leur empreinte SHA-256. Seuls les PDF et les images peuvent s'afficher dans le navigateur ; tout le reste est forcé en téléchargement.
-- nginx ajoute une politique CSP stricte, `X-Frame-Options: DENY`, `nosniff` et `no-referrer`.
+- Fichiers stockés sous un nom aléatoire, protégés contre les chemins `../`, avec leur empreinte SHA-256. Seuls les PDF et les images (ou la copie PDF d'un scan dont le texte a été reconnu) s'affichent dans le navigateur, par un lien signé valable 10 minutes ; tout le reste est forcé en téléchargement.
+- L'aperçu PDF (pdf.js) n'exécute jamais les scripts contenus dans un PDF et ne charge rien depuis Internet.
+- nginx ajoute une politique CSP stricte (seule exception : `wasm-unsafe-eval`, pour les décodeurs de scans de pdf.js ; `eval` reste interdit), `X-Frame-Options: DENY`, `nosniff` et `no-referrer`.

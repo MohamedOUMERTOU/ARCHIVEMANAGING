@@ -15,20 +15,17 @@ export default function ExplorerPage() {
   const { tree, selected, selectedPath, isPending, isError, error, refetch } =
     useClassificationTree(selectedId);
 
-  // Fonds et ancêtres du dossier choisi ouverts par défaut ; l'utilisateur garde la main ensuite
-  const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
+  // Fonds et ancêtres du dossier choisi ouverts par défaut ; ce que l'utilisateur ouvre ou ferme
+  // lui-même est retenu tel quel (une branche dépliée à la main ne se replie pas quand on y choisit un dossier)
+  const [choices, setChoices] = useState<ReadonlyMap<string, boolean>>(new Map());
   const expanded = new Set<string>([...tree.map((n) => n.id), ...selectedPath.map((n) => n.id)]);
-  toggled.forEach((id) => {
-    if (expanded.has(id)) expanded.delete(id);
-    else expanded.add(id);
+  choices.forEach((open, id) => {
+    if (open) expanded.add(id);
+    else expanded.delete(id);
   });
   const onToggle = (id: string) => {
-    setToggled((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    const open = !expanded.has(id);
+    setChoices((prev) => new Map(prev).set(id, open));
   };
 
   return (

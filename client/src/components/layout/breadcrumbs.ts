@@ -40,7 +40,12 @@ const SUB: Record<string, Record<string, string>> = {
  * Fil d'Ariane déduit de l'adresse : section, sous-section, puis page de détail.
  * `t` traduit les clés du menu ; les sous-sections sont en français, comme leurs écrans.
  */
-export function breadcrumbs(pathname: string, t: (key: NavKey) => string): Crumb[] {
+export function breadcrumbs(
+  pathname: string,
+  t: (key: NavKey) => string,
+  /** Fiche document : son dossier, s'il est connu (lien direct vers lui) */
+  folder?: { id: string; title: string },
+): Crumb[] {
   const parts = pathname.split('/').filter(Boolean);
   const [section = '', sub, detail] = parts;
   const topKey = TOP[section];
@@ -48,7 +53,11 @@ export function breadcrumbs(pathname: string, t: (key: NavKey) => string): Crumb
   const top = t(topKey);
 
   if (section === 'documents') {
-    return [{ label: top, to: '/explorateur' }, { label: 'Fiche document' }];
+    return [
+      { label: top, to: '/explorateur' },
+      ...(folder ? [{ label: folder.title, to: `/explorateur?node=${folder.id}` }] : []),
+      { label: 'Fiche document' },
+    ];
   }
   const subLabel = sub ? SUB[section]?.[sub] : undefined;
   if (!subLabel) return [{ label: top }];

@@ -70,7 +70,9 @@ public class ClassificationService {
         CurrentUser user = currentUser.get();
         return jdbc.query("""
                 SELECT n.id, n.parent_id, n.type, n.code, n.title, n.depth,
-                       (SELECT count(*) FROM documents d WHERE d.node_id = n.id) AS document_count
+                       -- Documents du nœud et de tous ses sous-dossiers : le même total que la liste du dossier
+                       (SELECT count(*) FROM documents d JOIN classification_nodes c ON c.id = d.node_id
+                        WHERE c.id_path LIKE n.id_path || '%') AS document_count
                 FROM classification_nodes n
                 WHERE n.organization_id = ?
                 ORDER BY n.depth, n.code

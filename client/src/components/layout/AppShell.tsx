@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { LogOut, Search, Upload } from 'lucide-react';
 import { Suspense, useState, type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { LoadingState } from '@/components/shared/states';
 import { buttonVariants } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useLogout } from '@/features/auth';
+import { documentKeys, documentsApi } from '@/features/documents';
 import { NotificationsMenu } from '@/features/notifications';
 import { cn } from '@/lib/cn';
 import { hasPermission, useAuthStore } from '@/stores/auth.store';
@@ -103,7 +105,15 @@ function TopBar() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
   const [q, setQ] = useState('');
-  const crumbs = breadcrumbs(pathname, (key) => t(key));
+  // Fiche document : son dossier vient de la fiche déjà chargée (aucune requête de plus)
+  const docId = /^\/documents\/([^/]+)/.exec(pathname)?.[1] ?? '';
+  const { data: doc } = useQuery({
+    queryKey: documentKeys.detail(docId),
+    queryFn: () => documentsApi.get(docId),
+    enabled: false,
+  });
+  const folder = docId && doc?.node ? { id: doc.node.id, title: doc.node.title } : undefined;
+  const crumbs = breadcrumbs(pathname, (key) => t(key), folder);
   const canWrite = hasPermission(user, 'documents.write');
 
   return (

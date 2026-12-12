@@ -19,6 +19,13 @@ export default function InboxPage() {
   const select = (id: string | null) => {
     setParams(id ? { doc: id } : {}, { replace: true });
   };
+  // Après un classement : on enchaîne sur le document suivant de la liste (ou le précédent)
+  const selectNext = (filedId: string) => {
+    const list = inbox.data?.content ?? [];
+    const i = list.findIndex((d) => d.id === filedId);
+    const next = i < 0 ? undefined : (list[i + 1] ?? list[i - 1]);
+    select(next?.id ?? null);
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -72,12 +79,7 @@ export default function InboxPage() {
 
         <Card className="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
           {selectedId ? (
-            <SelectedDocument
-              id={selectedId}
-              onDone={() => {
-                select(null);
-              }}
-            />
+            <SelectedDocument id={selectedId} onDone={selectNext} />
           ) : (
             <EmptyState title={t('inbox.pick')} />
           )}
@@ -87,7 +89,7 @@ export default function InboxPage() {
   );
 }
 
-function SelectedDocument({ id, onDone }: { id: string; onDone: () => void }) {
+function SelectedDocument({ id, onDone }: { id: string; onDone: (filedId: string) => void }) {
   const { t } = useTranslation();
   const doc = useDocument(id);
   const types = useDocumentTypes();

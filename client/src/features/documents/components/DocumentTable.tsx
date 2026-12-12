@@ -12,7 +12,8 @@ const columns: ColDef<DocumentSummary>[] = [
   {
     field: 'reference',
     headerName: 'Cote',
-    minWidth: 150,
+    // Assez large pour lire le numéro en fin de cote (FIN/CPT/FF-2025-0004)
+    minWidth: 200,
     cellClass: 'font-mono text-[12.5px] text-ink-soft',
     valueFormatter: ({ value }: { value: string | null | undefined }) => value ?? '—',
   },

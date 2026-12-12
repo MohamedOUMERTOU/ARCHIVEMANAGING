@@ -245,6 +245,7 @@ export const fr = {
     type: 'Type de document',
     pickFolder: 'Choisissez un dossier',
     folderHint: 'Seuls les dossiers peuvent être choisis ; fonds et séries (en gris) servent à les ranger.',
+    openFiled: 'Voir le document',
     pickType: 'Choisissez un type',
     title_: 'Titre',
     date: 'Date du document',

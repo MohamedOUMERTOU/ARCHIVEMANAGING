@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { FormField } from '@/components/shared/FormField';
@@ -23,7 +24,8 @@ import { ApiError } from '@/services/api/errors';
 interface ClassifyFormProps {
   doc: DocumentDetail;
   types: DocumentTypeRef[];
-  onDone: () => void;
+  /** Après le classement : reçoit l'identifiant du document classé */
+  onDone: (filedId: string) => void;
 }
 
 interface Messages {
@@ -49,6 +51,7 @@ type FormValues = z.infer<ReturnType<typeof buildSchema>>;
 export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
   const { t } = useTranslation();
   const classify = useClassify();
+  const navigate = useNavigate();
   const messages: Messages = {
     folder: t('inbox.pickFolder'),
     type: t('inbox.pickType'),
@@ -88,8 +91,18 @@ export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
       },
       {
         onSuccess: (filed) => {
-          toast.success(t('inbox.done', { ref: filed.reference ?? '' }));
-          onDone();
+          // Où est parti le document, et un accès direct à sa fiche
+          toast.success(t('inbox.done', { ref: filed.reference ?? '' }), {
+            description: filed.node?.path,
+            duration: 10_000,
+            action: {
+              label: t('inbox.openFiled'),
+              onClick: () => {
+                void navigate(`/documents/${filed.id}`);
+              },
+            },
+          });
+          onDone(filed.id);
         },
         onError: (error) => {
           // Erreurs renvoyées par le serveur, champ par champ (ex. « metadata.fournisseur »)

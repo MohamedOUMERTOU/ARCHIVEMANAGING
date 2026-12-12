@@ -31,6 +31,11 @@ describe('fil d’Ariane', () => {
       { label: 'Explorateur', to: '/explorateur' },
       { label: 'Fiche document' },
     ]);
+    expect(breadcrumbs('/documents/abc', t, { id: 'n1', title: 'Factures 2025' })).toEqual([
+      { label: 'Explorateur', to: '/explorateur' },
+      { label: 'Factures 2025', to: '/explorateur?node=n1' },
+      { label: 'Fiche document' },
+    ]);
   });
 
   it('ne propose rien pour une adresse inconnue', () => {

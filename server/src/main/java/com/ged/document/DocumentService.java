@@ -6,6 +6,7 @@ import com.ged.auth.CurrentUser;
 import com.ged.auth.CurrentUserProvider;
 import com.ged.classification.ClassificationNode;
 import com.ged.classification.ClassificationService;
+import com.ged.classification.NodeType;
 import com.ged.common.ApiException;
 import com.ged.common.Json;
 import com.ged.document.DocumentDtos.*;
@@ -122,6 +123,7 @@ public class DocumentService {
             throw ApiException.conflict("ALREADY_CLASSIFIED", "Ce document est déjà classé : utilisez le reclassement");
         }
         ClassificationNode node = classification.find(user.organizationId(), cmd.nodeId());
+        requireFolder(node);
         DocumentType type = types.findByIdAndOrganizationId(cmd.typeId(), user.organizationId())
                 .orElseThrow(() -> ApiException.notFound("Type de document"));
         Map<String, Object> metadata = cmd.metadata() == null ? Map.of() : cmd.metadata();
@@ -151,6 +153,7 @@ public class DocumentService {
         ensureModifiable(doc, "reclassement");
         ClassificationNode from = classification.find(user.organizationId(), doc.getNodeId());
         ClassificationNode to = classification.find(user.organizationId(), nodeId);
+        requireFolder(to);
         if (from.getId().equals(to.getId())) return detail(user, doc, false);
 
         Map<String, Object> before = mapOf("path", classification.displayPath(from.getIdPath()),
@@ -600,6 +603,14 @@ public class DocumentService {
         }
         if (doc.isLegalHold()) {
             throw ApiException.conflict("LEGAL_HOLD", "Document sous gel juridique : " + action + " impossible");
+        }
+    }
+
+    /** Un document se classe dans un dossier : fonds, séries et sous-séries servent à ranger les dossiers. */
+    private static void requireFolder(ClassificationNode node) {
+        if (node.getType() != NodeType.DOSSIER) {
+            String message = "Choisissez un dossier : un document ne se classe pas directement dans un fonds ou une série";
+            throw new ApiException(HttpStatus.BAD_REQUEST, "NOT_A_FOLDER", message, Map.of("nodeId", message));
         }
     }
 

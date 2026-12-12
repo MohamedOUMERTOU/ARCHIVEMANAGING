@@ -203,7 +203,7 @@ export function ReclassifyDialog({
     >
       <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
         <FormField id="rc-node" label={t('doc.target')} error={formState.errors.nodeId?.message} required>
-          <NodeSelect id="rc-node" {...register('nodeId')} />
+          <NodeSelect id="rc-node" foldersOnly {...register('nodeId')} />
         </FormField>
         <FormField id="rc-reason" label={t('doc.reason')} error={formState.errors.reason?.message} required>
           <Input id="rc-reason" aria-invalid={!!formState.errors.reason} {...register('reason')} />

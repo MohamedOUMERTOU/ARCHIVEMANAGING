@@ -149,10 +149,14 @@ public class DemoDataSeeder implements ApplicationRunner {
         node(cpt, NodeType.DOSSIER, "FIN/CPT/FC-2025", "Factures clients 2025", null);
         node(fin, NodeType.SERIE, "FIN/PAIE", "Paie", b.rules().get("paie"));
         UUID rh = node(null, NodeType.FONDS, "RH", "Ressources humaines", null);
-        node(rh, NodeType.SERIE, "RH/DP", "Dossiers du personnel", b.rules().get("personnel"));
+        UUID dp = node(rh, NodeType.SERIE, "RH/DP", "Dossiers du personnel", b.rules().get("personnel"));
+        // On classe toujours dans un dossier : chaque série a les siens (règle de la série héritée)
+        node(dp, NodeType.DOSSIER, "RH/DP/DEP", "Agents partis", null);
         UUID jur = node(null, NodeType.FONDS, "JUR", "Juridique", null);
         UUID ctr = node(jur, NodeType.SERIE, "JUR/CTR", "Contrats", b.rules().get("contrats"));
-        UUID pv = node(jur, NodeType.SERIE, "JUR/PV", "Procès-verbaux", b.rules().get("pv"));
+        UUID pvSerie = node(jur, NodeType.SERIE, "JUR/PV", "Procès-verbaux", b.rules().get("pv"));
+        UUID prestations = node(ctr, NodeType.DOSSIER, "JUR/CTR/PRES", "Contrats de prestations", null);
+        UUID pv = node(pvSerie, NodeType.DOSSIER, "JUR/PV/2024", "Procès-verbaux 2024", null);
 
         UUID f1 = classify(upload("scan_facture_fournitures.pdf", "FACTURE", "Fournitures de bureau", "Total TTC : 4 820,00 MAD"),
                 ff24, b.types().get("FACTURE"), "Facture - fournitures de bureau", LocalDate.of(2025, 3, 14),
@@ -163,7 +167,7 @@ public class DemoDataSeeder implements ApplicationRunner {
                 Map.of("fournisseur", "Clim Services Exemple", "numero", "CS-0398", "montant_ttc", "12600", "devise", "MAD"),
                 List.of("maintenance"));
         UUID c1 = classify(upload("contrat_maintenance_cvc.pdf", "CONTRAT", "Maintenance des equipements CVC", "Duree : 3 ans"),
-                ctr, b.types().get("CONTRAT"), "Contrat de maintenance des équipements CVC", LocalDate.of(2023, 1, 10),
+                prestations, b.types().get("CONTRAT"), "Contrat de maintenance des équipements CVC", LocalDate.of(2023, 1, 10),
                 Map.of("cocontractant", "Clim Services Exemple", "date_fin", "2026-01-09", "montant", "48000"),
                 List.of("maintenance", "signé"));
         classify(upload("pv_reception_climatisation.pdf", "PROCES-VERBAL", "Reception climatisation salle serveurs", "Sans reserve"),

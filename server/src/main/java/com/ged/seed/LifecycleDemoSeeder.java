@@ -68,12 +68,12 @@ public class LifecycleDemoSeeder implements ApplicationRunner {
         UUID archiviste = user(org, "s.amrani@exemple.com");
         Map<String, UUID> nodes = ids("SELECT code, id FROM classification_nodes WHERE organization_id = :o", o);
         Map<String, UUID> types = ids("SELECT code, id FROM document_types WHERE organization_id = :o", o);
-        if (admin == null || archiviste == null || !nodes.containsKey("JUR/CTR") || !nodes.containsKey("RH/DP")) return;
+        if (admin == null || archiviste == null || !nodes.containsKey("JUR/CTR/PRES") || !nodes.containsKey("RH/DP/DEP")) return;
 
         try {
             as(admin);
-            UUID ctr = nodes.get("JUR/CTR");
-            UUID rh = nodes.get("RH/DP");
+            UUID ctr = nodes.get("JUR/CTR/PRES");
+            UUID rh = nodes.get("RH/DP/DEP");
             UUID contrat = types.get("CONTRAT");
             UUID courrier = types.get("COURRIER");
             UUID nettoyage = doc("contrat_nettoyage_2016.pdf", ctr, contrat, "Contrat de nettoyage des locaux",

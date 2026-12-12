@@ -122,9 +122,16 @@ export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
             ))}
           </Select>
         </FormField>
-        <FormField id="cl-node" label={t('inbox.folder')} error={errors.nodeId?.message} required>
+        <FormField
+          id="cl-node"
+          label={t('inbox.folder')}
+          hint={t('inbox.folderHint')}
+          error={errors.nodeId?.message}
+          required
+        >
           <NodeSelect
             id="cl-node"
+            foldersOnly
             emptyLabel={t('inbox.pickFolder')}
             aria-invalid={!!errors.nodeId}
             {...form.register('nodeId')}

@@ -147,6 +147,16 @@ class ApiIntegrationTest {
                 .andExpect(status().isBadRequest()).andReturn();
         assertThat(read(invalid).get("errors").has("metadata.fournisseur")).isTrue();
 
+        // 2 bis. On ne classe que dans un dossier, jamais directement dans une série ou un fonds
+        MvcResult notAFolder = mvc.perform(post("/api/documents/" + id + "/classify").header("Authorization", bearer(admin))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("nodeId", idOf(tree, "FIN/CPT"), "typeId", facture,
+                                "title", "Facture test",
+                                "metadata", Map.of("fournisseur", "ACME", "numero", "A-1", "montant_ttc", "10", "devise", "EUR")))))
+                .andExpect(status().isBadRequest()).andReturn();
+        assertThat(read(notAFolder).get("code").asString()).isEqualTo("NOT_A_FOLDER");
+        assertThat(read(notAFolder).get("errors").has("nodeId")).isTrue();
+
         // 3. Classement : cote attribuée, conservation calculée (dossier pas encore clos → pas de date)
         JsonNode classified = read(mvc.perform(post("/api/documents/" + id + "/classify").header("Authorization", bearer(admin))
                         .contentType(MediaType.APPLICATION_JSON)

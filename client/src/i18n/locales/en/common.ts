@@ -242,6 +242,7 @@ export const en: Messages = {
     folder: 'Destination folder',
     type: 'Document type',
     pickFolder: 'Choose a folder',
+    folderHint: 'Only folders can be chosen; funds and series (greyed out) organise them.',
     pickType: 'Choose a type',
     title_: 'Title',
     date: 'Document date',

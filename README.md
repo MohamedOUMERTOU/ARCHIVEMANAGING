@@ -48,7 +48,7 @@ navigateur ──► web (nginx :80) ──/api──► server (Spring Boot :80
 - Les fichiers des documents sont dans le bucket privé `ged-documents`, avec le **versionnage** activé : un objet remplacé ou supprimé reste récupérable.
 - `minio-init` prépare MinIO à chaque démarrage (sans effet s'il est déjà prêt) et crée le compte `ged-app` utilisé par l'API. Ce compte **lit et écrit, mais ne peut rien supprimer** (politique dans [init.sh](deploy/minio/init.sh)). Le compte administrateur (`MINIO_ROOT_USER`) ne sert qu'à la préparation et à la console.
 - **Console MinIO** : http://localhost:9001, avec `MINIO_ROOT_USER` / `MINIO_ROOT_PASSWORD`.
-- **Dans l'application**, Paramétrage › Stockage montre l'état de la connexion, le volume occupé par la société, et lance un contrôle d'intégrité base ↔ bucket (fichiers manquants, tailles différentes, orphelins), inscrit au journal d'audit.
+- **Dans l'application**, Paramètres › Stockage montre l'état de la connexion, le volume occupé par la société, et lance un contrôle d'intégrité base ↔ bucket (fichiers manquants, tailles différentes, orphelins), inscrit au journal d'audit.
 - Passage depuis l'ancien stockage sur disque : au démarrage, les fichiers absents du bucket sont repris du volume `ged_storage` (monté en lecture seule). Une fois le contrôle d'intégrité conforme, ce volume peut être supprimé.
 - Les images officielles MinIO ne sont plus publiées depuis fin 2025 : on utilise `pgsty/minio`, le fork communautaire maintenu par Pigsty, en version figée. L'API passe par le SDK S3 standard : un autre service compatible S3 (Garage, SeaweedFS, Ceph, AWS S3…) se branche en changeant seulement `S3_ENDPOINT` et les identifiants.
 - Sans Docker, `STORAGE_TYPE=local` (valeur par défaut) range les fichiers dans `STORAGE_DIR`.
@@ -74,7 +74,7 @@ docker compose exec backup backup.sh                       # sauvegarde immédia
 docker compose --profile restore run --rm restore          # liste des sauvegardes
 docker compose stop server                                 # restauration : arrêter l'API,
 docker compose --profile restore run --rm restore latest --yes   # restaurer (ou un horodatage)
-docker compose start server                                # puis Paramétrage › Stockage › Contrôler
+docker compose start server                                # puis Paramètres › Stockage › Contrôler
 ```
 
 La restauration **remplace la base** par celle du dump et recopie dans le bucket les fichiers absents (rien n'est supprimé du bucket). Pour un essai sans toucher aux données : `-e PGDATABASE=une_base_vide -e RESTORE_BUCKET=un-bucket-de-test`.
@@ -88,9 +88,9 @@ docker compose down                  # arrêt (les données restent dans les vol
 docker compose down -v               # arrêt ET suppression des données
 ```
 
-## Cycle de vie
+## Conservation et élimination
 
-Menu **Cycle de vie** (rôles `lifecycle.manage` et `lifecycle.approve`) :
+Menu **Conservation & élimination** (rôles `lifecycle.manage` et `lifecycle.approve`) :
 
 - **Échéancier** : documents échus ou arrivant à échéance, par sort final (détruire, verser, conserver). L'échéance vient de la règle du dossier (ou de son parent, ou du type de document) et se recalcule automatiquement quand une règle, la clôture d'un dossier ou la date du document change ; chaque changement est inscrit dans l'historique du document.
 - **Bordereaux** : brouillon → soumis → visé → exécuté.
@@ -118,7 +118,7 @@ Le texte de chaque fichier déposé est lu en arrière-plan, sans faire attendre
 - **Recherche** : « Chercher dans » Tout, Titre et métadonnées, ou Contenu des fichiers. Accents et pluriels ignorés, `"expression exacte"`, `-mot` pour exclure. Chaque résultat cite les pages trouvées ; « Ouvrir à la page 2 » ouvre l'aperçu à cette page, mot surligné.
 - **Copie avec texte reconnu** : pour un scan ou une image, une copie PDF porte le texte en couche invisible. L'aperçu l'utilise (recherche Ctrl+F et copie possibles, un TIFF devient affichable) ; **le fichier déposé n'est jamais modifié**. Son téléchargement est une option du paramétrage.
 - **Fiche du document** : bloc « Texte du fichier » (état, langues, lisibilité, « Voir le texte », « Relancer »).
-- **Paramétrage › Reconnaissance de texte** : lecture au dépôt, langues, détection des pages tournées ; avancement, pause, « Lire ces N documents » pour les documents déposés avant l'activation, relance des échecs.
+- **Paramètres › Reconnaissance de texte** : lecture au dépôt, langues, détection des pages tournées ; avancement, pause, « Lire ces N documents » pour les documents déposés avant l'activation, relance des échecs.
 
 Réglages techniques (variables d'environnement du conteneur `server`) : `OCR_ENABLED` (true), `OCR_DPI` (300), `OCR_MAX_PAGES` (500), `OCR_PAGE_TIMEOUT` (3m), `OCR_LOW_CONFIDENCE` (65 : en dessous, le document est signalé « peu lisible »).
 

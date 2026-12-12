@@ -9,7 +9,7 @@ export default function SettingsLayout() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-display text-[28px] font-semibold">Paramétrage</h1>
+      <h1 className="font-display text-[28px] font-semibold">Paramètres</h1>
       <nav aria-label="Sections du paramétrage" className="border-line flex flex-wrap gap-1 border-b pb-3">
         {tabs.map((t) => (
           <NavLink

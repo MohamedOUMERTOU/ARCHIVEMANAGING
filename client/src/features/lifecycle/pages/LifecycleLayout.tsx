@@ -12,7 +12,7 @@ export default function LifecycleLayout() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
-        <h1 className="font-display text-[28px] font-semibold">Cycle de vie</h1>
+        <h1 className="font-display text-[28px] font-semibold">Conservation et élimination</h1>
         <p className="text-muted">
           Échéances de conservation, éliminations et versements visés, gels juridiques : chaque étape est
           tracée.

@@ -32,6 +32,7 @@ const SUB: Record<string, Record<string, string>> = {
     tags: 'Tags',
     utilisateurs: 'Utilisateurs & rôles',
     stockage: 'Stockage',
+    ocr: 'Reconnaissance de texte',
   },
 };
 

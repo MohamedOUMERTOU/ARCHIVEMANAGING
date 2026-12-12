@@ -4,13 +4,13 @@ export const fr = {
   nav: {
     main: 'Navigation principale',
     dashboard: 'Tableau de bord',
-    explorer: 'Explorateur',
-    inbox: 'À classer',
-    search: 'Recherche',
-    physical: 'Archives physiques',
-    lifecycle: 'Cycle de vie',
-    audit: "Journal d'audit",
-    settings: 'Paramétrage',
+    explorer: 'Parcourir les archives',
+    inbox: 'Documents à classer',
+    search: 'Rechercher',
+    physical: 'Archives papier',
+    lifecycle: 'Conservation & élimination',
+    audit: 'Historique des actions',
+    settings: 'Paramètres',
   },
   header: {
     organization: 'Société',
@@ -226,7 +226,7 @@ export const fr = {
     },
   },
   inbox: {
-    title: 'À classer',
+    title: 'Documents à classer',
     intro:
       'Déposez d’abord, classez ensuite. Ces documents ne sont visibles que par vous et les archivistes.',
     drop: 'Glissez des fichiers ici, ou cliquez pour les choisir',
@@ -296,7 +296,7 @@ export const fr = {
     versions_other: '{{count}} versions',
   },
   audit: {
-    title: "Journal d'audit",
+    title: 'Historique des actions',
     intro: 'Les entrées ne peuvent être ni modifiées ni supprimées.',
     verified: 'Chaîne d’intégrité vérifiée · {{count}} entrées',
     broken: 'Chaîne rompue à l’entrée n° {{id}}',

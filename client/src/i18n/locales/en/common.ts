@@ -5,12 +5,12 @@ export const en: Messages = {
   nav: {
     main: 'Main navigation',
     dashboard: 'Dashboard',
-    explorer: 'Explorer',
-    inbox: 'To file',
+    explorer: 'Browse archives',
+    inbox: 'Documents to file',
     search: 'Search',
-    physical: 'Physical archives',
-    lifecycle: 'Lifecycle',
-    audit: 'Audit log',
+    physical: 'Paper archives',
+    lifecycle: 'Retention & disposal',
+    audit: 'Activity history',
     settings: 'Settings',
   },
   header: {

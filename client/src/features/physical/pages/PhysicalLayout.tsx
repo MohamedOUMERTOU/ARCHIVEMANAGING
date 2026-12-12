@@ -10,7 +10,7 @@ const TABS = [
 export default function PhysicalLayout() {
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="font-display text-[28px] font-semibold">Archives physiques</h1>
+      <h1 className="font-display text-[28px] font-semibold">Archives papier</h1>
       <nav
         aria-label="Sections des archives physiques"
         className="border-line flex flex-wrap gap-1 border-b pb-3"

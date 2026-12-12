@@ -32,7 +32,7 @@ export default function InboxPage() {
       <div className="flex flex-wrap items-start gap-5">
         <section
           aria-label={t('inbox.listLabel')}
-          className="flex w-full max-w-sm flex-[1_1_300px] flex-col gap-2"
+          className="flex w-full flex-[1_1_220px] flex-col gap-2 xl:max-w-[250px]"
         >
           {inbox.isPending ? (
             <LoadingState rows={4} />
@@ -107,15 +107,25 @@ function SelectedDocument({ id, onDone }: { id: string; onDone: () => void }) {
           </p>
         )}
       </div>
-      {/* On classe en lisant le document : l'aperçu est juste au-dessus du formulaire */}
-      <DocumentViewer
-        documentId={doc.data.id}
-        title={doc.data.title}
-        versions={doc.data.versions}
-        heightClass="h-[55vh]"
-      />
-      {/* key : un nouveau formulaire propre pour chaque document */}
-      <ClassifyForm key={doc.data.id} doc={doc.data} types={types.data} onDone={onDone} />
+      {/* On classe en lisant le document : le formulaire est à droite de l'aperçu, « Classer » toujours
+          visible ; sur un écran étroit, il passe sous l'aperçu */}
+      <div className="flex flex-wrap items-start gap-5">
+        <div className="min-w-0 flex-[999_1_480px]">
+          <DocumentViewer
+            documentId={doc.data.id}
+            title={doc.data.title}
+            versions={doc.data.versions}
+            heightClass="h-[70vh] min-h-[480px]"
+          />
+        </div>
+        <section
+          aria-label={t('inbox.classifyTitle')}
+          className="@container min-w-0 flex-[1_1_300px] xl:sticky xl:top-4 xl:max-w-[360px]"
+        >
+          {/* key : un nouveau formulaire propre pour chaque document */}
+          <ClassifyForm key={doc.data.id} doc={doc.data} types={types.data} onDone={onDone} />
+        </section>
+      </div>
     </>
   );
 }

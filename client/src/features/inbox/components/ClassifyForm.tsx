@@ -110,7 +110,8 @@ export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
 
   return (
     <form noValidate onSubmit={(e) => void submit(e)} className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Une colonne à côté de l'aperçu ; deux quand le formulaire a la place (sous l'aperçu) */}
+      <div className="grid grid-cols-1 gap-4 @xl:grid-cols-2">
         <FormField id="cl-type" label={t('inbox.type')} error={errors.typeId?.message} required>
           <Select id="cl-type" aria-invalid={!!errors.typeId} {...form.register('typeId')}>
             <option value="">{t('inbox.pickType')}</option>
@@ -134,7 +135,7 @@ export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
           label={t('inbox.title_')}
           error={errors.title?.message}
           required
-          className="sm:col-span-2"
+          className="@xl:col-span-2"
         >
           <Input id="cl-title" aria-invalid={!!errors.title} {...form.register('title')} />
         </FormField>
@@ -172,7 +173,7 @@ export function ClassifyForm({ doc, types, onDone }: ClassifyFormProps) {
         })}
       </div>
       <div className="flex justify-end">
-        <Button type="submit" disabled={classify.isPending}>
+        <Button type="submit" disabled={classify.isPending} className="w-full @xl:w-auto">
           {classify.isPending ? t('inbox.submitting') : t('inbox.submit')}
         </Button>
       </div>

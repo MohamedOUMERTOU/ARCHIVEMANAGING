@@ -297,7 +297,10 @@ export default function PdfViewer({ url, label, trailing, initialPage, initialQu
         <ToolSeparator />
 
         {/* Champ de largeur fixe : compteur et flèches sont dans le champ, la barre ne bouge pas */}
-        <div role="search" className="relative ml-auto flex w-56 shrink-0 items-center @max-4xl:w-44">
+        <div
+          role="search"
+          className="relative ml-auto flex w-56 shrink-0 items-center @max-4xl:w-44 @max-3xl:w-36"
+        >
           <label className="contents">
             <span className="sr-only">{t('viewer.search')}</span>
             <Search aria-hidden="true" className="text-muted pointer-events-none absolute left-2.5 size-4" />

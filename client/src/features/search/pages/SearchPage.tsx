@@ -1,33 +1,29 @@
-import { Info, ScanText, Search, X } from 'lucide-react';
-import { useState, type SubmitEvent } from 'react';
+import { Search } from 'lucide-react';
+import { type SubmitEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { FormField } from '@/components/shared/FormField';
 import { EmptyState, ErrorState, LoadingState } from '@/components/shared/states';
-import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
 import {
+  DocumentTable,
   NodeSelect,
   STATUSES,
-  StatusBadge,
   statusLabel,
   useDocumentSearch,
   useDocumentTypes,
   useTags,
   type DocumentStatus,
-  type DocumentSummary,
   type SearchParams,
-  snippetParts,
 } from '@/features/documents';
-import { cn } from '@/lib/cn';
-import { formatDate, formatSize } from '@/utils/format';
 
 const KEYS = ['q', 'in', 'typeId', 'nodeId', 'status', 'from', 'to', 'tag', 'sort'] as const;
 const SORTS = ['relevance', 'date', 'title', 'reference', 'created'] as const;
 const SCOPES = ['', 'meta', 'content'] as const;
-const PAGE_SIZE = 12;
+// 100 résultats par appel (maximum du serveur) : la grille les trie, filtre et pagine sur place
+const PAGE_SIZE = 100;
 
 /** Les critères vivent dans l'adresse : une recherche se partage et se met en favori. */
 function readParams(p: URLSearchParams): SearchParams {
@@ -212,16 +208,11 @@ export default function SearchPage() {
       ) : (
         <section aria-live="polite" className="flex flex-col gap-4">
           <p className="font-semibold">{t('search.results', { count: results.data.totalElements })}</p>
-          <ul className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-            {results.data.content.map((d) => (
-              <ResultCard
-                key={d.id}
-                doc={d}
-                query={query.q}
-                className={d.hits.length ? 'sm:col-span-2' : undefined}
-              />
-            ))}
-          </ul>
+          <DocumentTable
+            data={results.data.content}
+            caption={t('search.title')}
+            search={{ query: query.q }}
+          />
           {results.data.totalPages > 1 && (
             <nav aria-label="Pages" className="flex items-center justify-center gap-3">
               <Button
@@ -252,138 +243,5 @@ export default function SearchPage() {
         </section>
       )}
     </div>
-  );
-}
-
-function ResultCard({
-  doc,
-  query,
-  className,
-}: {
-  doc: DocumentSummary;
-  query: string | undefined;
-  className?: string | undefined;
-}) {
-  const { t } = useTranslation();
-  const [info, setInfo] = useState(false);
-  const infoId = `info-${doc.id}`;
-
-  return (
-    <li
-      className={cn(
-        'border-line bg-surface hover:border-primary/40 relative flex min-h-56 flex-col rounded-xl border',
-        className,
-      )}
-    >
-      <div className="bg-bg flex items-center justify-between rounded-t-xl px-4 py-3">
-        <Badge tone="info">{doc.typeName ?? '—'}</Badge>
-        <button
-          type="button"
-          aria-label={t('search.info', { title: doc.title })}
-          aria-expanded={info}
-          aria-controls={infoId}
-          onClick={() => {
-            setInfo((v) => !v);
-          }}
-          className="border-line-strong bg-surface text-primary hover:bg-primary-soft flex size-9 items-center justify-center rounded-full border"
-        >
-          <Info aria-hidden="true" className="size-[18px]" />
-        </button>
-      </div>
-      <div className="flex flex-1 flex-col gap-2 px-4 py-3">
-        <h2 className="text-[15px] leading-snug font-semibold">
-          <Link to={`/documents/${doc.id}`} className="text-ink hover:text-primary no-underline">
-            {doc.title}
-          </Link>
-        </h2>
-        <p className="text-muted text-[13px]">{doc.nodeTitle}</p>
-        {doc.hits.length > 0 && (
-          <ul aria-label={t('search.hits')} className="flex flex-col gap-2 py-1">
-            {doc.hits.map((h) => (
-              <li
-                key={h.page}
-                className="bg-bg flex flex-wrap items-start gap-x-3 gap-y-1 rounded-lg px-3 py-2"
-              >
-                <span className="text-info inline-flex shrink-0 items-center gap-1 pt-px text-xs font-semibold">
-                  <ScanText aria-hidden="true" className="size-3.5" />
-                  {t('search.page', { n: h.page })}
-                </span>
-                <p dir="auto" className="text-ink-soft min-w-0 flex-[1_1_240px] text-[13px] leading-relaxed">
-                  …{' '}
-                  {snippetParts(h.snippet).map((part, i) =>
-                    part.match ? (
-                      <mark key={i} className="text-ink rounded-sm bg-[#FDE68A] px-0.5">
-                        {part.text}
-                      </mark>
-                    ) : (
-                      <span key={i}>{part.text}</span>
-                    ),
-                  )}{' '}
-                  …
-                </p>
-                <Link
-                  to={`/documents/${doc.id}?${new URLSearchParams({ page: String(h.page), q: query ?? '' }).toString()}`}
-                  className="shrink-0 text-xs whitespace-nowrap"
-                >
-                  {t('search.openAt', { n: h.page })}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        <div className="text-muted mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-          <span className="text-ink-soft font-mono">{doc.reference}</span>
-          <span>{formatDate(doc.documentDate)}</span>
-          <StatusBadge status={doc.status} legalHold={doc.legalHold} />
-        </div>
-      </div>
-
-      {info && (
-        <div
-          id={infoId}
-          role="region"
-          aria-label={t('search.info', { title: doc.title })}
-          className="bg-surface absolute inset-0 z-10 flex flex-col rounded-xl"
-        >
-          <div className="border-line flex items-center gap-2 border-b py-2 pr-2 pl-4">
-            <strong className="flex-1">{doc.title}</strong>
-            <button
-              type="button"
-              aria-label={t('search.close')}
-              onClick={() => {
-                setInfo(false);
-              }}
-              className="hover:bg-bg flex size-8 items-center justify-center rounded-md"
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          </div>
-          <dl className="grid flex-1 grid-cols-[96px_minmax(0,1fr)] content-start gap-x-3 gap-y-1.5 overflow-auto px-4 py-3 text-[13px]">
-            <dt className="text-muted">Cote</dt>
-            <dd className="font-mono">{doc.reference ?? '—'}</dd>
-            <dt className="text-muted">Dossier</dt>
-            <dd>{doc.nodeTitle ?? '—'}</dd>
-            <dt className="text-muted">Conservation</dt>
-            <dd>{formatDate(doc.retentionUntil)}</dd>
-            <dt className="text-muted">Fichier</dt>
-            <dd className="break-words">
-              {doc.filename} · {formatSize(doc.sizeBytes)} ·{' '}
-              {t('search.versions', { count: doc.versionCount })}
-            </dd>
-            {doc.tags.length > 0 && (
-              <>
-                <dt className="text-muted">Tags</dt>
-                <dd>{doc.tags.join(', ')}</dd>
-              </>
-            )}
-          </dl>
-          <div className="px-4 pb-4">
-            <Link to={`/documents/${doc.id}`} className={buttonVariants({ size: 'sm', className: 'w-full' })}>
-              {t('search.open')}
-            </Link>
-          </div>
-        </div>
-      )}
-    </li>
   );
 }

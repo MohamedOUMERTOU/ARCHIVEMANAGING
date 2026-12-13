@@ -264,9 +264,6 @@ export const fr = {
     scopes: { all: 'Tout', meta: 'Titre et métadonnées', content: 'Contenu des fichiers' },
     scopeHint:
       'Dans le contenu, accents et pluriels sont ignorés ; "entre guillemets" pour une expression exacte, -mot pour exclure.',
-    hits: 'Passages trouvés dans le fichier',
-    page: 'Page {{n}}',
-    openAt: 'Ouvrir à la page {{n}}',
     submit: 'Rechercher',
     reset: 'Réinitialiser',
     type: 'Type de document',
@@ -291,11 +288,6 @@ export const fr = {
     results_other: '{{count}} résultats',
     empty: 'Aucun document ne correspond.',
     emptyHint: 'Élargissez la période ou retirez un filtre.',
-    info: 'Informations sur {{title}}',
-    close: 'Fermer',
-    open: 'Ouvrir la fiche',
-    versions_one: '{{count}} version',
-    versions_other: '{{count}} versions',
   },
   audit: {
     title: 'Historique des actions',
